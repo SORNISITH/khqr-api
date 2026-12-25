@@ -71,6 +71,15 @@ khqrapi.Config{OnPaid: func(ctx context.Context, p khqrapi.Payment) error {
 khqrapi.Config{CSS: ":root{--field:#7fd1c7;--on-field:#06302b}", Texts: map[string]string{"I have paid": "ខ្ញុំបានបង់ហើយ"}}
 ```
 
+## Theme
+
+Colors, font, gap, corners, borders and shadows come from [theme-ui](https://github.com/SORNISITH/theme-ui). Without it: the default look, light or dark.
+
+```go
+themeui.New(themeui.Config{Router: router, Theme: themeui.Nord}).Init() // all UI modules
+khqrapi.Config{CSS: themeui.Dracula.CSS()}   // only this one
+```
+
 ## API
 
 - `khqrapi.New(config Config) *Module`, `(m *Module) Init() error`, `ConfigFromEnv() Config`
