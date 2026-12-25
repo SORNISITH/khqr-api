@@ -174,6 +174,9 @@ func TestPayment(t *testing.T) {
 		}
 		_, err = m.MarkPaid(ctx, id, "")
 		must(err)
+		if again, err := m.Create(ctx, Order{Ref: "repair:1", Amount: 1250}); err != nil || again.ID != id {
+			t.Error("a second code for a paid order: ", again.ID, err)
+		}
 		must(m.Run(ctx))
 		if len(paid) != 1 {
 			t.Error("OnPaid runs twice at the same time")
@@ -201,6 +204,27 @@ func TestPayment(t *testing.T) {
 		must(m.Run(ctx))
 		if p, _ = m.Payment(ctx, p.ID); p.Status != Paid || asked.Load() != before+1 {
 			t.Error("late payment: ", p.Status, asked.Load()-before)
+		}
+
+		// A strange answer for one payment does not block the next one.
+		late := []string{}
+		for i := range 5 {
+			p, err := m.Create(ctx, Order{Ref: fmt.Sprint("late:", i), Amount: 100})
+			must(err)
+			_, err = m.table.Exec(ctx, "UPDATE {t} SET seen = ?, expires_at = ? WHERE id = ?", true, i+1, p.ID)
+			must(err)
+			late = append(late, p.ID)
+		}
+		before, answer = asked.Load(), `{"responseCode":1,"errorCode":9,"responseMessage":"strange"}`
+		if m.Run(ctx) == nil || asked.Load() != before+3 {
+			t.Error("asked, want 3: ", asked.Load()-before)
+		}
+		answer = `{"responseCode":0,"data":{"fromAccountId":"bo@aclb","currency":"USD","amount":1}}`
+		must(m.Run(ctx))
+		for i, id := range late {
+			if p, err := m.Payment(ctx, id); err != nil || (p.Status == Paid) != (i >= 3) {
+				t.Error("late payment ", i, p.Status, err)
+			}
 		}
 
 		// Never confirmed: the shop looks.

@@ -171,9 +171,9 @@ func (m *Module) Create(ctx context.Context, o Order) (Payment, error) {
 		return Payment{}, errors.New("khqr-api: Ref is required; Ref, Title or Back is too long")
 	}
 	now := time.Now()
-	// A claimed payment stays: a second code could be paid twice.
-	old, err := m.table.Find(ctx, "WHERE ref = ? AND amount = ? AND currency = ? AND (status = ? AND expires_at > ? OR status = ? AND created_at > ?) ORDER BY created_at DESC LIMIT 1",
-		o.Ref, o.Amount, o.Currency, Open, now.Add(2*time.Minute).UnixMilli(), Claimed, now.Add(-24*time.Hour).UnixMilli())
+	// A claimed payment, or a paid one the app does not know yet, stays: a second code could be paid twice.
+	old, err := m.table.Find(ctx, "WHERE ref = ? AND amount = ? AND currency = ? AND (status = ? AND expires_at > ? OR status = ? AND created_at > ? OR status = ? AND told = ?) ORDER BY paid_at DESC, created_at DESC LIMIT 1",
+		o.Ref, o.Amount, o.Currency, Open, now.Add(2*time.Minute).UnixMilli(), Claimed, now.Add(-24*time.Hour).UnixMilli(), Paid, false)
 	if err != nil {
 		return Payment{}, err
 	}
@@ -310,14 +310,21 @@ func (m *Module) Run(ctx context.Context) error {
 	if m.config.Token == "" {
 		return errors.Join(errs...)
 	}
-	late, err := m.table.Find(ctx, "WHERE status <> ? AND seen = ? AND final = ? AND expires_at < ? ORDER BY expires_at LIMIT 20", Paid, true, false, time.Now().Add(-time.Minute).UnixMilli())
+	late, err := m.table.Find(ctx, "WHERE status <> ? AND seen = ? AND final = ? AND expires_at < ? AND check_at < ? ORDER BY expires_at LIMIT 20", Paid, true, false, time.Now().Add(-time.Minute).UnixMilli(), time.Now().UnixMilli())
 	if err != nil {
 		return errors.Join(append(errs, err)...)
 	}
+	failed := 0
 	for _, p := range late {
 		payer, paid, err := m.ask(ctx, p)
 		if err != nil {
-			return errors.Join(append(errs, err)...) // Bakong is busy, try again next time
+			// This one waits an hour, so it does not block the others; after 3 Bakong is not reachable.
+			_, saveErr := m.table.Exec(ctx, "UPDATE {t} SET check_at = ? WHERE id = ?", time.Now().Add(time.Hour).UnixMilli(), p.ID)
+			errs = append(errs, fmt.Errorf("khqr-api: payment %s: %w", p.ID, err), saveErr)
+			if failed++; failed == 3 {
+				break
+			}
+			continue
 		}
 		if paid {
 			_, err = m.MarkPaid(ctx, p.ID, payer)
