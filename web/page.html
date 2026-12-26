@@ -11,16 +11,16 @@
 {{if .Payment}}
 <body class="pay">
 <main>
-  <section class="sum">
+  <section part="sum" class="sum">
     <p>{{.Name}}</p>
     <h1 id="amount"></h1>
     <p>{{.Payment.Title}}</p>
   </section>
-  <section class="code" id="code">
+  <section part="code" class="code" id="code">
     <img src="{{.Base}}/{{.Payment.ID}}/code.png" alt="KHQR" width="330" height="330">
     <p><span data-t>Valid until</span> <b id="until"></b></p>
   </section>
-  <section class="how">
+  <section part="how" class="how">
     <div id="open">
       <p data-t>Scan it with the app of any bank in Cambodia. The amount is filled in.</p>
       <p class="phone"><span data-t>On this phone? Save the picture and choose it in the scanner of your bank app.</span> <a href="{{.Base}}/{{.Payment.ID}}/code.png" download="khqr-{{slice .Payment.ID 0 8}}.png" data-t>Save the picture</a></p>
@@ -35,13 +35,13 @@
 {{else}}
 <body class="list">
 <main>
-  <header><h1 data-t>Payments</h1>
+  <header part="title"><h1 data-t>Payments</h1>
     <nav id="tabs"><button value="claimed" data-t>To check</button><button value="paid" data-t>Paid</button><button value="" data-t>All</button></nav></header>
-  <p id="hint" data-t>These customers say they have paid. Look for the number and the amount in your bank app.</p>
-  <p id="error" role="alert"></p>
-  <ul id="rows"></ul>
-  <p id="empty" hidden data-t>Nothing here.</p>
-  <button id="more" hidden data-t>Next page</button>
+  <p part="hint" id="hint" data-t>These customers say they have paid. Look for the number and the amount in your bank app.</p>
+  <p part="message" id="error" role="alert"></p>
+  <ul part="payments" id="rows"></ul>
+  <p part="no-payments" id="empty" hidden data-t>Nothing here.</p>
+  <button part="more" id="more" hidden data-t>Next page</button>
 </main>
 {{end}}
 <script type="application/json" id="settings">{{.Settings}}</script>
