@@ -1,13 +1,21 @@
 package khqrapi
 
 import (
+	"bytes"
 	"crypto/md5"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"image"
+	_ "image/jpeg" // Read
+	_ "image/png"  // Read
+	"io"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/makiuchi-d/gozxing"
+	"github.com/makiuchi-d/gozxing/qrcode"
 )
 
 // field [Private]: writes one field of a KHQR: tag, length, value.
@@ -97,6 +105,42 @@ func Check(account, name, city string) error {
 	_, err := receiverOf(account, name, city)
 	return err
 }
+
+// Read [Public]: reads a picture (JPEG or PNG) of a KHQR; text is for Order.Account, name is the owner of the account.
+func Read(picture io.Reader) (text, name string, err error) {
+	content, err := io.ReadAll(io.LimitReader(picture, 8<<20))
+	if err != nil {
+		return "", "", err
+	}
+	// The size first, a small file can be a huge picture.
+	if size, _, err := image.DecodeConfig(bytes.NewReader(content)); err != nil || size.Width*size.Height > 8_000_000 {
+		return "", "", ErrPicture
+	}
+	photo, _, err := image.Decode(bytes.NewReader(content))
+	if err != nil {
+		return "", "", ErrPicture
+	}
+	bitmap, err := gozxing.NewBinaryBitmapFromImage(photo)
+	if err != nil {
+		return "", "", ErrPicture
+	}
+	found, err := qrcode.NewQRCodeReader().Decode(bitmap, map[gozxing.DecodeHintType]any{gozxing.DecodeHintType_TRY_HARDER: true})
+	if err != nil {
+		return "", "", ErrPicture
+	}
+	text = strings.TrimSpace(found.GetText())
+	if !strings.HasPrefix(text, "000201") {
+		return "", "", ErrPicture
+	}
+	to, err := receiverOf(text, "", "")
+	if err != nil {
+		return "", "", ErrPicture
+	}
+	return text, to.name, nil
+}
+
+// ErrPicture [Public]: Read found no KHQR.
+var ErrPicture = errors.New("there is no KHQR in this picture, choose a sharp picture of the whole code")
 
 // plain [Private]: tells if the text has only English letters, numbers and signs.
 func plain(text string, most int) bool {

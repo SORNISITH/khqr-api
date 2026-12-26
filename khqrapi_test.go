@@ -16,8 +16,15 @@ import (
 	"testing"
 	"time"
 
+	"bytes"
 	dbconnector "github.com/SORNISITH/db-connector"
 	"github.com/gin-gonic/gin"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/jpeg"
+	"image/png"
+	"rsc.io/qr"
 )
 
 func call(t *testing.T, r http.Handler, method, path string, status int, into any) string {
@@ -321,4 +328,37 @@ func env(name, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func TestRead(t *testing.T) {
+	const static = "00020101021130390013sok_shop@aclb01061234560208Dev Bank5204599953031165802KH5908Sok Shop6010Phnom Penh6304D7BF"
+	// screen is a picture of a phone: the code is small and has a coloured frame.
+	screen := func(text string) io.Reader {
+		code, err := qr.Encode(text, qr.M)
+		if err != nil {
+			t.Fatal(err)
+		}
+		code.Scale = 5
+		photo := image.NewRGBA(image.Rect(0, 0, 700, 1400))
+		square, _ := png.Decode(bytes.NewReader(code.PNG()))
+		draw.Draw(photo, photo.Bounds(), image.NewUniform(color.RGBA{200, 20, 30, 255}), image.Point{}, draw.Src)
+		draw.Draw(photo, square.Bounds().Add(image.Pt(120, 500)), square, image.Point{}, draw.Src)
+		middle := square.Bounds().Dx() / 2
+		draw.Draw(photo, image.Rect(-18, -18, 18, 18).Add(image.Pt(120+middle, 500+middle)), image.NewUniform(color.RGBA{0, 60, 120, 255}), image.Point{}, draw.Src)
+		var out bytes.Buffer
+		if err := jpeg.Encode(&out, photo, &jpeg.Options{Quality: 70}); err != nil {
+			t.Fatal(err)
+		}
+		return &out
+	}
+	if text, name, err := Read(screen(static)); err != nil || text != static || name != "Sok Shop" {
+		t.Error(text, name, err)
+	}
+	var huge bytes.Buffer
+	_ = png.Encode(&huge, image.NewGray(image.Rect(0, 0, 4000, 4000)))
+	for name, wrong := range map[string]io.Reader{"link": screen("https://example.com"), "changed": screen(strings.Replace(static, "Sok", "Eve", 1)), "text": strings.NewReader("hello"), "huge": &huge} {
+		if _, _, err := Read(wrong); err != ErrPicture {
+			t.Error(name, err)
+		}
+	}
 }
