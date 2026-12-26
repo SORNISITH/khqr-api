@@ -67,12 +67,18 @@ func (m *Module) fail(c *gin.Context, err error) {
 
 // page [Private]: writes the page of a payment, or the list of the shop.
 func (m *Module) page(c *gin.Context, p *Payment) {
+	name := m.receiver.name
+	if p != nil {
+		if fields, err := split(p.Code); err == nil {
+			name = fields["59"]
+		}
+	}
 	settings := gin.H{"base": m.base(), "lang": m.config.Lang, "texts": m.config.Texts, "byHand": m.config.Token == ""}
 	if p != nil {
 		settings["payment"] = m.view(*p)
 	}
 	var page bytes.Buffer
-	if err := pageTemplate.Execute(&page, gin.H{"Lang": m.config.Lang, "CSS": template.CSS(m.config.CSS), "Base": m.base(), "Payment": p, "Name": m.receiver.name, "Settings": settings}); err != nil {
+	if err := pageTemplate.Execute(&page, gin.H{"Lang": m.config.Lang, "CSS": template.CSS(m.config.CSS), "Base": m.base(), "Payment": p, "Name": name, "Settings": settings}); err != nil {
 		m.fail(c, err)
 		return
 	}

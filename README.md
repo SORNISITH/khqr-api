@@ -23,8 +23,8 @@ link, err := khqr.Pay(ctx, khqrapi.Order{Ref: "repair:" + t.Code, Title: "Repair
 | Field | Type | Default |
 | --- | --- | --- |
 | `DB` | `*sql.DB` | required |
-| `Account` | `string` | required without `QR`: `"name@bank"` |
-| `Name` | `string` | required without `QR`: English letters, 25 at most |
+| `Account` | `string` | `"name@bank"`; without it and `QR` every `Order` needs its own `Account` |
+| `Name` | `string` | required with `Account`: English letters, 25 at most |
 | `City` | `string` | `"Phnom Penh"` |
 | `QR` | `string` | none; text of the KHQR from your bank app, instead of the three above |
 | `Token` | `string` | none = confirm by hand; from <https://api-bakong.nbc.gov.kh/register> |
@@ -48,6 +48,13 @@ link, err := khqr.Pay(ctx, khqrapi.Order{Ref: "repair:" + t.Code, Title: "Repair
 | `BAKONG_TOKEN` `BAKONG_API` | `Token` `API` |
 
 ## Custom
+
+```go
+// the money goes to a seller, not to you
+link, err := khqr.Pay(ctx, khqrapi.Order{Ref: "order:" + o.ID, Title: "Order", Amount: 1250, Account: "ann_shop@aclb", Name: "Ann Shop"})
+err = khqrapi.Check("ann_shop@aclb", "Ann Shop", "Phnom Penh") // before you save an account
+err = khqr.Confirm(ctx, "order:"+o.ID)                         // the seller found the money, OnPaid does not run
+```
 
 ```go
 // a pay button in repair-api; print-api has the same Links

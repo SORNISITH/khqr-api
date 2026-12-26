@@ -80,6 +80,24 @@ func (c Config) receiver() (receiver, error) {
 	return r, nil
 }
 
+// receiverOf [Private]: reads an account "name@bank", or the text of a KHQR.
+func receiverOf(account, name, city string) (receiver, error) {
+	c := Config{Account: strings.TrimSpace(account), Name: strings.TrimSpace(name), City: strings.TrimSpace(city)}
+	if strings.HasPrefix(c.Account, "000201") {
+		c.QR = c.Account
+	}
+	if c.City == "" {
+		c.City = "Phnom Penh"
+	}
+	return c.receiver()
+}
+
+// Check [Public]: tells if a person can get money on this account; account is "name@bank" or the text of a KHQR.
+func Check(account, name, city string) error {
+	_, err := receiverOf(account, name, city)
+	return err
+}
+
 // plain [Private]: tells if the text has only English letters, numbers and signs.
 func plain(text string, most int) bool {
 	return text != "" && len(text) <= most && !strings.ContainsFunc(text, func(r rune) bool { return r < ' ' || r > '~' })

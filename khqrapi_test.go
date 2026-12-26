@@ -227,6 +227,36 @@ func TestPayment(t *testing.T) {
 			}
 		}
 
+		// Another receiver for one order.
+		mine := Order{Ref: "shop:1", Amount: 500, Account: "ann@aclb", Name: "Ann <b>"}
+		p, err = m.Create(ctx, mine)
+		must(err)
+		if page := call(t, r, "GET", "/x/khqr/"+p.ID, 200, nil); !strings.Contains(p.Code, "ann@aclb") || strings.Contains(p.Code, "sok@aclb") || !strings.Contains(page, "Ann &lt;b&gt;") {
+			t.Error("wrong receiver: ", p.Code)
+		}
+		mine.Account = "bob@aclb"
+		if other, err := m.Create(ctx, mine); err != nil || other.ID == p.ID || !strings.Contains(other.Code, "bob@aclb") {
+			t.Error("the old account after a change: ", err)
+		}
+		mine.Account = "bob"
+		if _, err := m.Create(ctx, mine); err == nil || Check("ann@aclb", "Ann", "") != nil || Check("ann@aclb", "", "") == nil {
+			t.Error("wrong account accepted")
+		}
+		_, err = m.table.Exec(ctx, "UPDATE {t} SET status = ? WHERE id = ?", Claimed, p.ID)
+		must(err)
+		count := len(paid)
+		must(m.Confirm(ctx, "shop:1"))
+		if p, _ = m.Payment(ctx, p.ID); p.Status != Paid || len(paid) != count {
+			t.Error("not confirmed: ", p.Status)
+		}
+		_, err = m.table.Exec(ctx, "DELETE FROM {t} WHERE ref = ?", "shop:1")
+		must(err)
+		nobody := New(Config{DB: db, Dialect: dialect, Table: table})
+		must(nobody.Init())
+		if _, err := nobody.Create(ctx, Order{Ref: "a", Amount: 5}); err == nil {
+			t.Error("a payment for nobody")
+		}
+
 		// Never confirmed: the shop looks.
 		p, err = m.Create(ctx, Order{Ref: "print:3", Amount: 100})
 		must(err)

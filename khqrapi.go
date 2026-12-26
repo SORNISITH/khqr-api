@@ -61,6 +61,9 @@ type Order struct {
 	Amount   int64  // 1250 = $12.50; KHR: 50000 = 50000 riel
 	Currency string // "USD" (default) | "KHR"
 	Back     string // "/repair", link on the page after the payment
+	Account  string // "ann_shop@aclb", another receiver than Config; or the text of a KHQR
+	Name     string // "Ann Shop", with Account
+	City     string // "Phnom Penh" (default), with Account
 }
 
 // Config [Public]: settings and dependencies.
@@ -70,8 +73,8 @@ type Config struct {
 	Dialect  string                                     // "sqlite" (default) | "postgres" | "mysql"
 	Table    string                                     // "nz_khqr" (default)
 	Prefix   string                                     // "/khqr" (default)
-	Account  string                                     // "sok_shop@aclb", your Bakong account; required without QR
-	Name     string                                     // "Sok Shop", required without QR
+	Account  string                                     // "sok_shop@aclb", your Bakong account; "" without QR -> every Order needs its own
+	Name     string                                     // "Sok Shop", with Account
 	City     string                                     // "Phnom Penh" (default)
 	QR       string                                     // text of the KHQR from your bank app, instead of Account, Name and City
 	Token    string                                     // from https://api-bakong.nbc.gov.kh; "" -> you confirm each payment by hand
@@ -145,8 +148,10 @@ func (m *Module) Init() error {
 		return errors.New("khqr-api: Lifetime must be 3 minutes to 24 hours")
 	}
 	var err error
-	if m.receiver, err = c.receiver(); err != nil {
-		return err
+	if c.Account != "" || c.Name != "" || c.QR != "" {
+		if m.receiver, err = c.receiver(); err != nil {
+			return err
+		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
@@ -170,6 +175,16 @@ func (m *Module) Create(ctx context.Context, o Order) (Payment, error) {
 	if o.Ref == "" || len(o.Ref) > 191 || len([]rune(o.Title)) > 200 || len(o.Back) > 500 {
 		return Payment{}, errors.New("khqr-api: Ref is required; Ref, Title or Back is too long")
 	}
+	to := m.receiver
+	if o.Account != "" {
+		var err error
+		if to, err = receiverOf(o.Account, o.Name, o.City); err != nil {
+			return Payment{}, err
+		}
+	}
+	if to.account == "" {
+		return Payment{}, errors.New("khqr-api: Account is required, in Config or in the Order")
+	}
 	now := time.Now()
 	// A claimed payment, or a paid one the app does not know yet, stays: a second code could be paid twice.
 	old, err := m.table.Find(ctx, "WHERE ref = ? AND amount = ? AND currency = ? AND (status = ? AND expires_at > ? OR status = ? AND created_at > ? OR status = ? AND told = ?) ORDER BY paid_at DESC, created_at DESC LIMIT 1",
@@ -177,11 +192,11 @@ func (m *Module) Create(ctx context.Context, o Order) (Payment, error) {
 	if err != nil {
 		return Payment{}, err
 	}
-	if len(old) > 0 {
+	if len(old) > 0 && (old[0].Status != Open || strings.Contains(old[0].Code, to.account)) {
 		return old[0], nil
 	}
 	id, end := rand.Text(), now.Add(m.config.Lifetime)
-	code := m.receiver.code(o.Amount, o.Currency, id[:8], now, end)
+	code := to.code(o.Amount, o.Currency, id[:8], now, end)
 	p := Payment{ID: id, Ref: o.Ref, Title: o.Title, Amount: o.Amount, Currency: o.Currency, Back: o.Back, Code: code, Hash: hash(code), Status: Open,
 		CreatedAt: now.UnixMilli(), ExpiresAt: end.UnixMilli()}
 	if _, err := qr.Encode(code, qr.M); err != nil {
@@ -231,6 +246,12 @@ func (m *Module) MarkPaid(ctx context.Context, id, payer string) (Payment, error
 		}
 	}
 	return p, err
+}
+
+// Confirm [Public]: the shop found the money of an order itself; its page says "paid", OnPaid does not run.
+func (m *Module) Confirm(ctx context.Context, ref string) error {
+	_, err := m.table.Exec(ctx, "UPDATE {t} SET status = ?, told = ?, paid_at = ? WHERE ref = ? AND status = ?", Paid, true, time.Now().UnixMilli(), ref, Claimed)
+	return err
 }
 
 // tell [Private]: gives a paid payment to the app.
