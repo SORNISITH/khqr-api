@@ -8,7 +8,7 @@ replace github.com/SORNISITH/db-table => ../db-table
 
 require (
 	github.com/SORNISITH/db-connector v0.2.0
-	github.com/SORNISITH/db-table v0.2.0
+	github.com/SORNISITH/db-table v0.2.1
 	github.com/gin-gonic/gin v1.12.0
 	rsc.io/qr v0.2.0
 )
