@@ -2,10 +2,6 @@ module github.com/SORNISITH/khqr-api
 
 go 1.27.5
 
-replace github.com/SORNISITH/db-connector => ../db-connector
-
-replace github.com/SORNISITH/db-table => ../db-table
-
 require (
 	github.com/SORNISITH/db-connector v0.2.0
 	github.com/SORNISITH/db-table v0.2.1
