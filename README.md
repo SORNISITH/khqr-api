@@ -1,5 +1,7 @@
 # khqr-api: KHQR payments into your own bank account
 
+**[Example](https://sornisith.github.io/example/khqr-api)**
+
 Makes a KHQR with the exact amount for any order and a page to pay it. The money goes directly to your bank account. Bakong confirms the payment, or you confirm it by hand. Works with SQLite, PostgreSQL and MySQL.
 
 ![Payment page](screenshot.png)
