@@ -42,6 +42,8 @@ function pay(p) {
   // On a phone nobody can scan the own screen: open the bank app, or give it the picture.
   if (p.status == "open" && !p.expired && matchMedia("(pointer:coarse)").matches) {
     api("GET", `/${p.id}/bank`).then(({ url }) => { $("bank").hidden = !url; if (url) $("bank").href = url }).catch(() => {})
+    $("aba").href = "abamobilebank://ababank.com?type=payway&qrcode=" + encodeURIComponent(S.code)
+    $("aba").hidden = false
     const native = globalThis.Capacitor?.isNativePlatform?.() && Capacitor.Plugins.Share && Capacitor.Plugins.Filesystem
     const file = fetch($("keep").href).then((r) => r.ok ? r.blob() : Promise.reject()).then((b) => new File([b], $("keep").download, { type: "image/png" }))
     const send = async () => {

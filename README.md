@@ -119,5 +119,6 @@ khqrapi.Config{CSS: themeui.Dracula.CSS()}   // only this one
 - Bakong allows about 100 questions a day for one token: the module asks 6 times at most for one payment, and only after "I have paid" or at the end of a code.
 - Bakong can refuse servers outside Cambodia. Then confirm by hand, or set `API` to your own server in Cambodia that passes the questions on.
 - The token ends after some time: get a new one on the Bakong page.
+- On a phone: "Open the Bakong app" needs `https` and a link from Bakong, "Choose your bank app" needs `https`, "Open ABA" needs the ABA app.
 - No refunds: send the money back in your bank app.
 - Test with a small real payment first. Not an official product of the National Bank of Cambodia.

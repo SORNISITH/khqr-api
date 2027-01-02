@@ -76,7 +76,7 @@ func (m *Module) page(c *gin.Context, p *Payment) {
 	}
 	settings := gin.H{"base": m.base(), "lang": m.config.Lang, "texts": m.config.Texts, "byHand": m.config.Token == ""}
 	if p != nil {
-		settings["payment"] = m.view(*p)
+		settings["payment"], settings["code"] = m.view(*p), p.Code
 	}
 	var page bytes.Buffer
 	if err := pageTemplate.Execute(&page, gin.H{"Lang": m.config.Lang, "CSS": template.CSS(m.config.CSS), "Base": m.base(), "Payment": p, "Name": name, "Settings": settings}); err != nil {

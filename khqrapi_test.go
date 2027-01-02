@@ -145,7 +145,7 @@ func TestPayment(t *testing.T) {
 			t.Error("the old code after a new price")
 		}
 		page := call(t, r, "GET", link, 200, nil)
-		if strings.Contains(page, "<i>") || strings.Contains(page, "Sok <b>") || !strings.Contains(page, `href="/repair"`) {
+		if strings.Contains(page, "<i>") || strings.Contains(page, "Sok <b>") || !strings.Contains(page, `href="/repair"`) || !strings.Contains(page, `"code":"000201`) {
 			t.Error(page)
 		}
 		if image := call(t, r, "GET", link+"/code.png", 200, nil); !strings.HasPrefix(image, "\x89PNG") {
