@@ -17,7 +17,7 @@ if (S.payment) pay(S.payment)
 else list()
 
 function pay(p) {
-  $("amount").textContent = money(p)
+  $("amount").textContent = $("card_amount").textContent = money(p)
   $("until").textContent = new Date(p.expires_at).toLocaleTimeString(S.lang, { hour: "2-digit", minute: "2-digit" })
   const show = (now) => {
     p = now

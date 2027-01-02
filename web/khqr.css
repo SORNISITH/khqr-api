@@ -7,11 +7,16 @@ h1,h2,p{margin:0}
 .pay main{display:grid;min-height:100vh;grid-template-rows:auto auto 1fr}
 .sum{background:var(--field);color:var(--on-field);padding:1.75rem 1.5rem 7rem;overflow-wrap:anywhere}
 .sum h1{font-size:clamp(3.2rem,17vw,5.5rem);line-height:1;letter-spacing:-.045em;font-weight:700;margin:.35rem 0 .5rem -.04em;font-variant-numeric:tabular-nums}
-.code{margin:-5.5rem 1.5rem 0;max-width:20rem}.code img{display:block;width:100%;height:auto;background:#fff;image-rendering:pixelated;border:var(--nz-border,1px solid var(--line));border-radius:var(--nz-round,0)}
-.code p{margin-top:.6rem;color:var(--muted)}.code b{color:var(--ink)}
+.code{margin:-5.5rem 1.5rem 0;max-width:20rem}
+/* the card of the KHQR Card Guideline of the National Bank of Cambodia: 20:29, red #E1232E */
+.card{container:card/inline-size;position:relative;display:block;width:100%;aspect-ratio:20/29;overflow:hidden;background:#fff;color:#000;text-align:left;border-radius:1rem;box-shadow:0 0 1rem rgb(0 0 0/.1)}
+.card .band{display:grid;place-items:center;height:12%;background:#e1232e;color:#fff}.card .band::after{content:"";position:absolute;right:0;top:calc(12% - 1px);width:8%;aspect-ratio:1;background:inherit;clip-path:polygon(0 0,100% 0,100% 100%)}.card .band svg{display:block;height:45%}
+.card .to{display:flex;flex-direction:column;justify-content:center;height:20%;padding:0 14.5%;border-bottom:1px dashed #0006;overflow-wrap:anywhere;line-height:1.2}.card .to span{font-size:max(.8rem,4.35cqw)}.card .to b{color:inherit;font-size:max(1.2rem,9.4cqw)}
+.card img{display:block;width:84%;height:auto;margin:4% auto 0;border:0;border-radius:0;background:#fff;image-rendering:pixelated}
+.code p{margin-top:.6rem;color:var(--muted)}.code p b{color:var(--ink)}
 .how{padding:1.4rem 1.5rem 2.5rem;max-width:32rem}.phone{margin:0;color:var(--muted)}.here{display:grid;gap:.6rem;margin-bottom:1rem}.go{display:block;width:100%;padding:.9rem;border:var(--nz-border,1px solid var(--button));border-radius:var(--nz-round,0);background:var(--button);color:var(--on-button);font-size:1.1rem;font-weight:700;text-align:center;text-decoration:none}.go.plain,.go:not([hidden])~.go{background:none;color:var(--ink);border-color:var(--line)}
 @media(pointer:fine){.here{display:block;margin:.8rem 0 0}.phone{display:none}.go{width:auto;padding:0;border:0;background:none;color:var(--ink);font-size:1rem;text-align:left;text-decoration:underline}}
-@media(pointer:coarse){.code{max-width:13rem}}
+@media(pointer:coarse){.code{max-width:17rem}}
 #claim{display:block;width:100%;margin-top:1.4rem;padding:1rem;border:0;border-radius:var(--nz-round,0);background:var(--button);color:var(--on-button);font-size:1.2rem;font-weight:700}#claim:disabled{opacity:.6}
 #state{border-left:.5rem solid var(--field);padding:.2rem 0 .2rem 1.1rem}#state h2{font-size:1.7rem;line-height:1.2;margin-bottom:.3rem}#state.paid{border-color:var(--good)}#state.paid h2{color:var(--good)}
 .number{margin-top:1.6rem;color:var(--muted)}.number b{color:var(--ink);letter-spacing:.06em}#back{margin-top:.8rem;font-weight:600}
