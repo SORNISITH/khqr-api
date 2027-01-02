@@ -45,6 +45,7 @@ func (m *Module) mount() error {
 	r.GET("/:id", m.handlePage)
 	r.GET("/:id/code.png", m.handleImage)
 	r.GET("/:id/status", m.handleStatus)
+	r.GET("/:id/bank", m.handleBank)
 	r.POST("/:id/claim", m.handleClaim)
 	if m.config.Admin != nil {
 		r.GET("/admin", m.config.Admin, m.handleAdmin)
@@ -120,6 +121,23 @@ func (m *Module) handleImage(c *gin.Context) {
 	}
 	c.Header("Cache-Control", "private, max-age=3600")
 	c.Data(http.StatusOK, "image/png", code.PNG())
+}
+
+// handleBank [Route]: GET /khqr/:id/bank, {"url": ""} when Bakong gives no link
+func (m *Module) handleBank(c *gin.Context) {
+	p, err := m.Payment(c.Request.Context(), c.Param("id"))
+	if err != nil {
+		m.fail(c, err)
+		return
+	}
+	link := ""
+	if p.Status == Open && p.ExpiresAt > time.Now().UnixMilli() {
+		if link, err = m.bankLink(c.Request.Context(), p); err != nil {
+			m.config.Logger.Warn("khqr-api: link to the Bakong app", "error", err)
+		}
+	}
+	c.Header("Cache-Control", "private, max-age=600")
+	c.JSON(http.StatusOK, gin.H{"url": link})
 }
 
 // handleStatus [Route]: GET /khqr/:id/status

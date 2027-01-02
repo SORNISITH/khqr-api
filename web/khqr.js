@@ -39,6 +39,25 @@ function pay(p) {
     try { show(await api("POST", `/${p.id}/claim`)) } catch (error) { say(error.message) }
     $("claim").disabled = false
   }
+  // On a phone nobody can scan the own screen: open the bank app, or give it the picture.
+  if (p.status == "open" && !p.expired && matchMedia("(pointer:coarse)").matches) {
+    api("GET", `/${p.id}/bank`).then(({ url }) => { $("bank").hidden = !url; if (url) $("bank").href = url }).catch(() => {})
+    const native = globalThis.Capacitor?.isNativePlatform?.() && Capacitor.Plugins.Share && Capacitor.Plugins.Filesystem
+    const file = fetch($("keep").href).then((r) => r.ok ? r.blob() : Promise.reject()).then((b) => new File([b], $("keep").download, { type: "image/png" }))
+    const send = async () => {
+      say("")
+      try {
+        const picture = await file
+        if (!native) return await navigator.share({ files: [picture] })
+        const data = await new Promise((done) => { const r = new FileReader(); r.onload = () => done(r.result.split(",")[1]); r.readAsDataURL(picture) })
+        const { uri } = await Capacitor.Plugins.Filesystem.writeFile({ path: picture.name, data, directory: "CACHE" })
+        await Capacitor.Plugins.Share.share({ files: [uri] })
+      } catch (error) { if (error?.name != "AbortError" && !/cancel/i.test(error?.message || "")) say("Save the picture, then choose it in the scanner of your bank app.") }
+    }
+    file.then((picture) => { $("send").hidden = !(native || navigator.canShare?.({ files: [picture] })) }).catch(() => {})
+    $("send").onclick = send
+    if (native) $("keep").onclick = (e) => { e.preventDefault(); send() } // the app has no downloads
+  }
   const timer = setInterval(async () => {
     if (p.status == "paid" || p.expired && p.status == "open") return clearInterval(timer)
     if (document.hidden) return

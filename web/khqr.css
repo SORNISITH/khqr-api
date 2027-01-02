@@ -9,7 +9,9 @@ h1,h2,p{margin:0}
 .sum h1{font-size:clamp(3.2rem,17vw,5.5rem);line-height:1;letter-spacing:-.045em;font-weight:700;margin:.35rem 0 .5rem -.04em;font-variant-numeric:tabular-nums}
 .code{margin:-5.5rem 1.5rem 0;max-width:20rem}.code img{display:block;width:100%;height:auto;background:#fff;image-rendering:pixelated;border:var(--nz-border,1px solid var(--line));border-radius:var(--nz-round,0)}
 .code p{margin-top:.6rem;color:var(--muted)}.code b{color:var(--ink)}
-.how{padding:1.4rem 1.5rem 2.5rem;max-width:32rem}.phone{margin:.8rem 0 0;color:var(--muted)}.phone a{color:var(--ink);font-weight:600;white-space:nowrap}
+.how{padding:1.4rem 1.5rem 2.5rem;max-width:32rem}.phone{margin:0;color:var(--muted)}.here{display:grid;gap:.6rem;margin-bottom:1rem}.go{display:block;width:100%;padding:.9rem;border:var(--nz-border,1px solid var(--button));border-radius:var(--nz-round,0);background:var(--button);color:var(--on-button);font-size:1.1rem;font-weight:700;text-align:center;text-decoration:none}.go.plain,.go:not([hidden])~.go{background:none;color:var(--ink);border-color:var(--line)}
+@media(pointer:fine){.here{display:block;margin:.8rem 0 0}.phone{display:none}.go{width:auto;padding:0;border:0;background:none;color:var(--ink);font-size:1rem;text-align:left;text-decoration:underline}}
+@media(pointer:coarse){.code{max-width:13rem}}
 #claim{display:block;width:100%;margin-top:1.4rem;padding:1rem;border:0;border-radius:var(--nz-round,0);background:var(--button);color:var(--on-button);font-size:1.2rem;font-weight:700}#claim:disabled{opacity:.6}
 #state{border-left:.5rem solid var(--field);padding:.2rem 0 .2rem 1.1rem}#state h2{font-size:1.7rem;line-height:1.2;margin-bottom:.3rem}#state.paid{border-color:var(--good)}#state.paid h2{color:var(--good)}
 .number{margin-top:1.6rem;color:var(--muted)}.number b{color:var(--ink);letter-spacing:.06em}#back{margin-top:.8rem;font-weight:600}

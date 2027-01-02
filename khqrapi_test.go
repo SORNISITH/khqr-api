@@ -362,3 +362,41 @@ func TestRead(t *testing.T) {
 		}
 	}
 }
+
+func TestBankLink(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	eachDatabase(t, func(t *testing.T, db *sql.DB, dialect, table string) {
+		answer := `{"responseCode":0,"data":{"shortLink":"https://bakong.example.com/abc"}}`
+		bank := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+			body, _ := io.ReadAll(q.Body)
+			if q.URL.Path != "/v1/generate_deeplink_by_qr" || !strings.Contains(string(body), `"qr":"000201`) || !strings.Contains(string(body), `"appDeepLinkCallback":"https://shop.example.com/khqr/`) {
+				t.Error(q.URL.Path, string(body))
+			}
+			fmt.Fprint(w, answer)
+		}))
+		defer bank.Close()
+		r := gin.New()
+		m := New(Config{Router: r, DB: db, Dialect: dialect, Table: table, Account: "sok@aclb", Name: "Sok", API: bank.URL, URL: "https://shop.example.com/"})
+		if err := m.Init(); err != nil {
+			t.Fatal(err)
+		}
+		link, err := m.Pay(t.Context(), Order{Ref: "a", Amount: 500})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ask := func() string {
+			var out struct{ URL string }
+			call(t, r, "GET", link+"/bank", 200, &out)
+			return out.URL
+		}
+		if got := ask(); got != "https://bakong.example.com/abc" {
+			t.Error(got)
+		}
+		for _, answer = range []string{`{"responseCode":1,"data":null}`, `{"data":{"shortLink":"javascript:alert(1)"}}`, `no`} {
+			if got := ask(); got != "" {
+				t.Error(answer, got)
+			}
+		}
+		call(t, r, "GET", "/khqr/none/bank", 404, nil)
+	})
+}

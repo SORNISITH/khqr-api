@@ -22,8 +22,9 @@
   </section>
   <section part="how" class="how">
     <div id="open">
-      <p data-t>Scan it with the app of any bank in Cambodia. The amount is filled in.</p>
-      <p class="phone"><span data-t>On this phone? Save the picture and choose it in the scanner of your bank app.</span> <a href="{{.Base}}/{{.Payment.ID}}/code.png" download="khqr-{{slice .Payment.ID 0 8}}.png" data-t>Save the picture</a></p>
+      <div class="here"><a id="bank" class="go" data-t hidden>Open the Bakong app</a><button type="button" id="send" class="go" data-t hidden>Send to your bank app</button><a id="keep" class="go plain" href="{{.Base}}/{{.Payment.ID}}/code.png" download="khqr-{{slice .Payment.ID 0 8}}.png" data-t>Save the picture</a>
+        <p class="phone" data-t>Save the picture, then choose it in the scanner of your bank app.</p></div>
+      <p class="far" data-t>Scan it with the app of any bank in Cambodia. The amount is filled in.</p>
       <button id="claim" data-t>I have paid</button>
     </div>
     <div id="state" role="status" hidden><h2></h2><p></p></div>

@@ -84,6 +84,8 @@ type Config struct {
 	OnPaid   func(ctx context.Context, p Payment) error // save it in your order; can run twice, an error runs it again
 	OnClaim  func(ctx context.Context, p Payment)       // the bank does not confirm it: tell the shop to look
 	Admin    gin.HandlerFunc                            // perms.Require("payments", "manage"); nil -> no list for the shop
+	URL      string                                     // "https://example.com": button "Open the Bakong app" on a phone; "" -> no button
+	Icon     string                                     // "https://example.com/logo.png", shown in the Bakong app
 	Lang     string                                     // "en" (default)
 	Texts    map[string]string                          // {"I have paid": "ខ្ញុំបានបង់ហើយ"}, English text -> your text
 	CSS      string                                     // ":root{--field:#7fd1c7}"

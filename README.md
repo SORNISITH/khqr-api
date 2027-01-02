@@ -41,6 +41,7 @@ link, err := khqr.Pay(ctx, khqrapi.Order{Ref: "repair:" + t.Code, Title: "Repair
 | `OnClaim` | `func(ctx, p Payment)` | none; the customer says it is paid and nobody confirms it |
 | `Admin` | `gin.HandlerFunc` | none = no list for the shop |
 | `Lang` `Texts` `CSS` | `string` `map[string]string` `string` | English |
+| `URL` `Icon` | `string` | none; `"https://example.com"` `"https://example.com/logo.png"`: button "Open the Bakong app" on a phone, when Bakong gives a link |
 | `Logger` | `*slog.Logger` | `slog.Default()` |
 
 | Environment | Field |
@@ -106,6 +107,7 @@ khqrapi.Config{CSS: themeui.Dracula.CSS()}   // only this one
 | `GET` | `/khqr/:id` | payment page |
 | `GET` | `/khqr/:id/code.png` | the KHQR |
 | `GET` | `/khqr/:id/status` | `{"status": "open"}`, `"claimed"` or `"paid"` |
+| `GET` | `/khqr/:id/bank` | `{"url": "https://..."}`: opens the Bakong app, `""` = no link |
 | `POST` | `/khqr/:id/claim` | "I have paid": asks Bakong |
 | `GET` | `/khqr/admin` | payments of the shop |
 | `GET` | `/khqr/admin/payments?status=claimed&page=1` | payments, newest first |
