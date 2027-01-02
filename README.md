@@ -56,6 +56,7 @@ link, err := khqr.Pay(ctx, khqrapi.Order{Ref: "repair:" + t.Code, Title: "Repair
 link, err := khqr.Pay(ctx, khqrapi.Order{Ref: "order:" + o.ID, Title: "Order", Amount: 1250, Account: "ann_shop@aclb", Name: "Ann Shop"})
 err = khqrapi.Check("ann_shop@aclb", "Ann Shop", "Phnom Penh") // before you save an account
 account, name, err := khqrapi.Read(picture) // JPEG or PNG of a KHQR, account is for Order.Account
+png, id, owner, err := khqrapi.Picture(account, "Ann Shop", "")  // KHQR without an amount, id is "ann_shop@aclb"
 err = khqr.Confirm(ctx, "order:"+o.ID)                         // the seller found the money, OnPaid does not run
 ```
 

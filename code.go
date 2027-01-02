@@ -16,6 +16,7 @@ import (
 
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/qrcode"
+	"rsc.io/qr"
 )
 
 // field [Private]: writes one field of a KHQR: tag, length, value.
@@ -104,6 +105,31 @@ func receiverOf(account, name, city string) (receiver, error) {
 func Check(account, name, city string) error {
 	_, err := receiverOf(account, name, city)
 	return err
+}
+
+// Picture [Public]: draws the KHQR of an account without an amount; id is "name@bank", owner the name on the account.
+func Picture(account, name, city string) (png []byte, id, owner string, err error) {
+	to, err := receiverOf(account, name, city)
+	if err != nil {
+		return nil, "", "", err
+	}
+	text := strings.TrimSpace(account)
+	if !strings.HasPrefix(text, "000201") {
+		text = field("00", "01") + field("01", "11") + to.account + field("52", to.category) + field("53", "840") + field("58", "KH") + field("59", to.name) + field("60", to.city) + "6304"
+		text += checksum(text)
+	}
+	if outer, err := split(to.account); err == nil {
+		for _, value := range outer {
+			if inner, err := split(value); err == nil {
+				id = inner["00"]
+			}
+		}
+	}
+	code, err := qr.Encode(text, qr.M)
+	if err != nil {
+		return nil, "", "", err
+	}
+	return code.PNG(), id, to.name, nil
 }
 
 // Read [Public]: reads a picture (JPEG or PNG) of a KHQR; text is for Order.Account, name is the owner of the account.
